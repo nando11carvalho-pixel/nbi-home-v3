@@ -56,7 +56,7 @@ const build=()=>{
 };
 const CX=161,CY=156,root=document.documentElement;
 /* the page changes colour as it goes down, and the pattern behind it moves slower than the page */
-const tint=[['.care',[226,217,250]],['.find',[203,191,241]],['.ranch',[221,211,246]],['.people',[236,230,251]],['.film',[221,211,246]]].map(([s,c])=>[$(s),c]),weave=$('.bgw');
+const tint=[['.care',[226,217,250]],['.find',[203,191,241]],['.ranch',[221,211,246]],['.people',[236,230,251]],['.events',[208,197,243]],['.film',[221,211,246]]].map(([s,c])=>[$(s),c]),weave=$('.bgw');
 const colour=()=>{let c=[247,245,252];for(const[e,k]of tint){const w=ease(clamp((.95-e.getBoundingClientRect().top/vh)/.7));if(!w)break;c=c.map((v,i)=>mix(v,k[i],w))}root.style.setProperty('--bg',`rgb(${c.map(Math.round)})`);if(!calm)weave.style.transform=`translateY(${-(scrollY*.35)%weave.dataset.h}px)`};
 const camera=()=>{
   const e=ease(clamp(z/.82)),S=Math.exp(Math.log(G.S)*e),k=G.k*S,x0=G.x+CX*G.k,y0=G.y+CY*G.k,m=ease(clamp(z/.5)),x=mix(x0,vw/2,m),y=mix(y0,vh/2,m);
@@ -70,13 +70,13 @@ const show=(i,p,fill,a=1)=>{out[i].setAttribute('d',p?dstr(p):'');out[i].setAttr
 const frame=t=>{
   raf=0;if(!innerHeight||!page.clientWidth||!vh)return;const dt=Math.min(100,t-tp||16);tp=t;const sy=scrollY,L=x=>calm?1:1-Math.exp(-dt/x);
   const top=secs.map(s=>s.offsetTop+page.offsetTop-sy),max=document.documentElement.scrollHeight-innerHeight;
-  const T={z:clamp(sy/vh),p:[[.74,.26],[.84,.04],[1,.3],[1,.06],[.95,.4]].map(([a,b],i)=>calm?1:clamp((a-top[i]/vh)/(a-b))),g:calm?1:clamp((.42-top[0]/vh)/(small?.7:.42)),qr:calm?1:clamp((-top[1]/vh-.04)/.62),qf:calm?1:clamp((-top[3]/vh-.02)/.55),ft:calm?+(max-sy<vh*.6):clamp(1-(max-sy)/(vh*.6))};
+  const T={z:clamp(sy/vh),p:[[.74,.26],[.84,.04],[1,.3],[.82,.04],[.95,.4]].map(([a,b],i)=>calm?1:clamp((a-top[i]/vh)/(a-b))),g:calm?1:clamp((.42-top[0]/vh)/(small?.7:.42)),qr:calm?1:clamp((-top[1]/vh-.04)/.62),qf:calm?1:clamp((-top[3]/vh-.02)/.55),ft:calm?+(max-sy<vh*.6):clamp(1-(max-sy)/(vh*.6))};
   colour();
   let busy=0;const go=(v,to,s)=>{const n=v+(to-v)*L(s);if(Math.abs(to-n)<.0008)return to;busy=1;return n};
   z=go(z,T.z,70);ps=ps.map((v,i)=>go(v,T.p[i],110));g=go(g,T.g,130);qr=go(qr,T.qr,90);qf=go(qf,T.qf,90);ft=go(ft,T.ft,120);
   if(!calm)camera();
   const m=map.getBoundingClientRect(),pr=page.getBoundingClientRect(),slot={x:m.left-pr.left,y:m.top-pr.top,w:m.width,h:m.height},hs=mid();
-  let active=top.reduce((a,y,i)=>y<vh*.5?i:a,-1);if(active===0&&$('.find').getBoundingClientRect().top<vh*.5)active=-1;
+  let active=top.reduce((a,y,i)=>y<vh*.5?i:a,-1);if(active===0&&$('.find').getBoundingClientRect().top<vh*.5)active=-1;const inEv=active===2&&$('.events').getBoundingClientRect().top<vh*.5;if(inEv)active=-1;$('.n-ev').toggleAttribute('data-now',inEv);
   ps.forEach((p,i)=>{
     const gone=top[i]+secs[i].offsetHeight<-40;
     if(p<=0||gone&&ft<=0){show(i);return}
@@ -96,7 +96,7 @@ const frame=t=>{
   const home=doc(foot);
   $('.ranch').classList.toggle('open',qr>.55);$('.film').classList.toggle('open',qf>.5);
   stops.forEach((e,i)=>e.classList.toggle('on',g>=i/(stops.length-1)-.01&&ps[0]>.9));
-  if(active!==lastOn){lastOn=active;slots.forEach((s,i)=>s.classList.toggle('now',i===active));$$('nav a').forEach(a=>a.toggleAttribute('data-now',+a.dataset.i===active))}
+  if(active!==lastOn){lastOn=active;slots.forEach((s,i)=>s.classList.toggle('now',i===active));$$('nav a[data-i]').forEach(a=>a.toggleAttribute('data-now',+a.dataset.i===active))}
   slots.forEach((s,i)=>s.classList.toggle('away',ft>.02&&ps[i]>0));
   if(busy)kick();
 };
@@ -109,12 +109,18 @@ document.fonts?.ready.then(build);build();
 const to=i=>{const s=secs[i];scrollTo({top:s.offsetTop+page.offsetTop+(calm?0:[.03,.72,.02,.64,0][i]*vh),behavior:calm?'auto':'smooth'})};
 $$('[data-i]:is(nav a,.map a)').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));to(+a.dataset.i)}));
 $('.enter').addEventListener('click',e=>{if(calm)inside.scrollIntoView();else scrollTo({top:vh,behavior:'smooth'});if(!e.detail)setTimeout(()=>$('h2',inside).focus({preventScroll:true}),calm?0:900)});
+$('.n-ev').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'','#events');$('.events').scrollIntoView({behavior:calm?'auto':'smooth'})});
 $('.ask-link').addEventListener('click',e=>{e.preventDefault();to(0)});
 /* the film only plays while it is on screen, silent, and can be paused */
 {const v=$('.meet video'),b=$('.vp');let held=calm;const set=()=>{b.classList.toggle('off',v.paused);b.setAttribute('aria-label',v.paused?'Play video':'Pause video')};
 v.onplay=v.onpause=set;b.onclick=()=>{held=!v.paused;held?v.pause():v.play()};new IntersectionObserver(([x])=>{x.isIntersecting&&!held?v.play().catch(set):v.pause()},{threshold:.2}).observe(v);set()}
 $('.top .logo').addEventListener('click',e=>{if(e.target.closest('.map a'))return;e.preventDefault();scrollTo({top:0,behavior:calm?'auto':'smooth'})});
 }
+
+/* events: a dated event with its day still to come moves up and gets its registration link; after the day it goes back to "Recent" */
+{const up=$('.ev'),arrow=$('.ev i').innerHTML,now=new Date();now.setHours(0,0,0,0);
+$$('.past li').filter(l=>new Date(l.dataset.date+'T00:00')>=now).sort((a,b)=>a.dataset.date<b.dataset.date?1:-1).forEach(l=>{const li=document.createElement('li'),a=document.createElement('a'),w=l.firstChild,n=l.lastChild,s=document.createElement('small'),r=document.createElement('span');a.href=l.dataset.u;n.className='what';s.textContent=l.dataset.t;n.append(s);r.className='reg';r.innerHTML='Register for free<i>'+arrow+'</i>';a.append(w,n,r);li.append(a);up.prepend(li);l.remove()});
+if(!$('.past li'))$('.past').hidden=true}
 
 /* what's going on? a list that opens in place */
 {const b=$('.pick-b'),box=$('.pick'),l=$('.pick-l');const set=o=>{box.classList.toggle('on',o);b.setAttribute('aria-expanded',o);l.inert=!o};set(false);
