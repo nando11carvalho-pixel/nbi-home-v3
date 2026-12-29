@@ -1,5 +1,5 @@
 /* NBI, draft home, version 3. The symbol runs the page.
-   1. The page opens on the symbol alone, breathing. A click or a scroll flies the camera into the symbol's long piece; the condition finder is inside it.
+   1. The page opens on the symbol alone, breathing. A click or a scroll flies the camera into the symbol's long piece; a short introduction to NBI is inside it.
    2. Each later section calls one piece out of the small symbol in the header. The piece flies down with the page
       and turns into what the section shows: a path, a window, a portrait, a dark room, a call button.
    3. At the foot the five pieces come back together. */
@@ -59,14 +59,14 @@ const camera=()=>{
   sym.style.transform=`translate(${x-x0}px,${y-y0}px) scale(${Math.min(S,9)})`;sym.style.transformOrigin=`${CX*G.k}px ${CY*G.k}px`;
   comp.style.opacity=1-clamp((z-.3)/.22);comp.style.visibility=z>.54?'hidden':'';
   portal.setAttribute('transform',`translate(${x-CX*k} ${y-CY*k}) scale(${k})`);portal.style.opacity=clamp((z-.12)/.28);
-  stage.classList.toggle('in',z>.84);comp.style.setProperty('--amp',1-clamp(z/.12));
+  stage.classList.toggle('lit',z>.84);comp.style.setProperty('--amp',1-clamp(z/.12));stage.classList.toggle('moving',z>.02);stage.classList.toggle('still',z>.12);
   inside.classList.toggle('on',z>.6);map.classList.toggle('empty',z<.6);
 };
 const show=(i,p,fill,a=1)=>{out[i].setAttribute('d',p?dstr(p):'');out[i].setAttribute('fill',fill);out[i].style.opacity=a};
 const frame=t=>{
   raf=0;if(!innerHeight||!page.clientWidth||!vh)return;const dt=Math.min(100,t-tp||16);tp=t;const sy=scrollY,L=x=>calm?1:1-Math.exp(-dt/x);
   const top=secs.map(s=>s.offsetTop+page.offsetTop-sy),max=document.documentElement.scrollHeight-innerHeight;
-  const T={z:clamp(sy/vh),p:[[1,.34],[1,.06],[1,.3],[1,.06],[.95,.4]].map(([a,b],i)=>calm?1:clamp((a-top[i]/vh)/(a-b))),g:calm?1:clamp((.42-top[0]/vh)/(small?.7:.42)),qr:calm?1:clamp((-top[1]/vh-.04)/.62),qf:calm?1:clamp((-top[3]/vh-.02)/.55),ft:calm?+(max-sy<vh*.6):clamp(1-(max-sy)/(vh*.6))};
+  const T={z:clamp(sy/vh),p:[[.74,.26],[1,.06],[1,.3],[1,.06],[.95,.4]].map(([a,b],i)=>calm?1:clamp((a-top[i]/vh)/(a-b))),g:calm?1:clamp((.42-top[0]/vh)/(small?.7:.42)),qr:calm?1:clamp((-top[1]/vh-.04)/.62),qf:calm?1:clamp((-top[3]/vh-.02)/.55),ft:calm?+(max-sy<vh*.6):clamp(1-(max-sy)/(vh*.6))};
   let busy=0;const go=(v,to,s)=>{const n=v+(to-v)*L(s);if(Math.abs(to-n)<.0008)return to;busy=1;return n};
   z=go(z,T.z,70);ps=ps.map((v,i)=>go(v,T.p[i],110));g=go(g,T.g,130);qr=go(qr,T.qr,90);qf=go(qf,T.qf,90);ft=go(ft,T.ft,120);
   if(!calm)camera();
@@ -77,7 +77,7 @@ const frame=t=>{
     if(p<=0||gone&&ft<=0){show(i);return}
     if(ft>0&&!(i===4&&ft<.02)){ // the pieces come home
       const f=ease(clamp(ft*1.45-[.2,.1,.3,0,.4][i])),F=doc(foot),e=inMark(i,F),s=inMark(i,slot);
-      if(f>0||i!==4){show(i,f<=0?null:arc(s,at(i,mix(slot.x,F.x+F.w/2,.6),mix(slot.y+80,F.y+F.h/2,.5),hs[i]*.8),e,f),['#b3a3e6','#cbbff1','#ddd3f6','#ff8a78','#ffffff'][i]);return}
+      if(f>0||i!==4){show(i,f<=0?null:arc(s,at(i,mix(slot.x,F.x+F.w/2,.6),mix(slot.y+80,F.y+F.h/2,.5),hs[i]*.8),e,f),['#b3a3e6','#cbbff1','#ddd3f6','#ffffff','#ffffff'][i]);return}
     }
     let c=turn(target[i](g),off[i]);
     if(p<1){const s=inMark(i,slot),C=c.reduce((a,q)=>[a[0]+q[0]/N,a[1]+q[1]/N],[0,0]);c=arc(s,at(i,mix(slot.x,C[0],.75),mix(slot.y+vh*.35,C[1],.5),hs[i]),c,ease(p))}
@@ -103,7 +103,11 @@ document.fonts?.ready.then(build);build();
 /* the small symbol is a map, and links land where a section has finished opening */
 const to=i=>{const s=secs[i];scrollTo({top:s.offsetTop+page.offsetTop+(calm?0:[.12,.72,.02,.64,0][i]*vh),behavior:calm?'auto':'smooth'})};
 $$('[data-i]:is(nav a,.map a)').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));to(+a.dataset.i)}));
-$('.enter').addEventListener('click',e=>{const q=$('#q');if(calm){inside.scrollIntoView();if(!e.detail)q.focus({preventScroll:true});return}scrollTo({top:vh,behavior:'smooth'});if(e.detail)return;let n=0;const w=setInterval(()=>{if(scrollY>=vh-4||++n>30){clearInterval(w);q.focus({preventScroll:true})}},70)});
+$('.enter').addEventListener('click',e=>{if(calm)inside.scrollIntoView();else scrollTo({top:vh,behavior:'smooth'});if(!e.detail)setTimeout(()=>$('h2',inside).focus({preventScroll:true}),calm?0:900)});
+$('.ask-link').addEventListener('click',e=>{e.preventDefault();$('.find').scrollIntoView({behavior:calm?'auto':'smooth'})});
+/* the film only plays while it is on screen, silent, and can be paused */
+{const v=$('.meet video'),b=$('.vp');let held=calm;const set=()=>{b.classList.toggle('off',v.paused);b.setAttribute('aria-label',v.paused?'Play video':'Pause video')};
+v.onplay=v.onpause=set;b.onclick=()=>{held=!v.paused;held?v.pause():v.play()};new IntersectionObserver(([x])=>{x.isIntersecting&&!held?v.play().catch(set):v.pause()},{threshold:.2}).observe(v);set()}
 $('.top .logo').addEventListener('click',e=>{if(e.target.closest('.map a'))return;e.preventDefault();scrollTo({top:0,behavior:calm?'auto':'smooth'})});
 }
 
