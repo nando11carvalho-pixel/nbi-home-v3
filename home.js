@@ -44,13 +44,13 @@ let raf=0,tp=0,z=0,ps=[0,0,0,0,0],g=0,qr=0,qf=0,ft=0,lastOn=-1;
 const build=()=>{
   if(!innerHeight||!page.clientWidth)return;vw=page.clientWidth;vh=$('.ranch .hold').offsetHeight;small=vw<=900;
   svg.setAttribute('width',vw);svg.setAttribute('height',page.scrollHeight);
-  if(!calm){stage.style.minHeight='';const need=inside.firstElementChild.offsetHeight+(small?120:170);stage.style.minHeight=need>vh?need+'px':'';hero.style.height=stage.offsetHeight+vh+'px'}
+  if(!calm){stage.style.minHeight='';const need=inside.firstElementChild.offsetHeight+(small?120:170);stage.style.minHeight=need>vh?need+'px':'';stage.classList.toggle('tall',need>vh);hero.style.height=stage.offsetHeight+vh+'px'}
   const s=stops.map(e=>{const r=doc(e);return[r.x,r.y]});curve=[];
   for(let i=0;i<s.length-1;i++){const A=s[Math.max(0,i-1)],B=s[i],C=s[i+1],D=s[Math.min(s.length-1,i+2)];for(let k=0;k<20;k++){const t=k/20,h=(j)=>.5*(2*B[j]+(C[j]-A[j])*t+(2*A[j]-5*B[j]+4*C[j]-D[j])*t*t+(-A[j]+3*B[j]-3*C[j]+D[j])*t**3);curve.push([h(0),h(1)])}}curve.push(s.at(-1));
   const probe=i=>align(at(i,0,0,300),i===0?ribbon(.1):target[i]());off=[0,1,2,3,4].map(probe);
   off.win=align(at(1,0,0,300),rect(0,0,vw,vh));
   // where the camera goes in: the middle of the long piece
-  if(!calm){sym.style.transform='';const r=sym.getBoundingClientRect(),t=stage.getBoundingClientRect();G={x:r.left-t.left,y:r.top-t.top,w:r.width,k:r.width/U[0]};G.S=Math.hypot(vw,stage.offsetHeight)/2/(36*G.k)}
+  if(!calm){sym.style.transform='';const r=sym.getBoundingClientRect(),t=stage.getBoundingClientRect();G={x:r.left-t.left,y:r.top-t.top,w:r.width,k:r.width/U[0]};G.S=Math.hypot(vw/2,stage.offsetHeight-vh/2)/(36*G.k)}
   kick();
 };
 const CX=161,CY=156,root=document.documentElement;
@@ -91,7 +91,7 @@ const frame=t=>{
     const real=clamp((p-.72)/.28);
     if(i===1){const b=doc($('.ranch .hold'));const full=turn(rect(0,b.y,vw,b.h),off.win),w=p<1?c:blend(turn(target[1](),off[1]).map(q=>[q[0],q[1]-doc($('.ranch')).y+b.y]),full,ease(qr));win.style.clipPath=qr===1?'none':poly(w,0,b.y);win.style.opacity=clamp((p-.35)/.4);show(i,p<1?c:null,ink[1])}
     else if(i===2){face.style.opacity=real;show(i,p<1?c:null,ink[2])}
-    else if(i===3){const r=mix(Math.min(vw,vh)*.2,Math.hypot(vw,vh)/2+4,ease(qf));room.style.visibility=p<1?'hidden':'';room.style.clipPath=`circle(${r}px at 50% ${vh/2}px)`;show(i,p<1?c:null,ink[3])}
+    else if(i===3){const r=mix(Math.min(vw,vh)*.2,Math.hypot(vw,vh)/2+4,ease(qf));room.style.clipPath=`circle(${p<1?0:r}px at 50% ${vh/2}px)`;show(i,p<1?c:null,ink[3])}
     else if(i===4){dial.style.opacity=p<1?0:1;show(i,p<1?c:null,ink[4])}
     else show(i,c,ink[0]);
   });
@@ -113,6 +113,11 @@ $$('[data-i]:is(nav a,.map a)').forEach(a=>a.addEventListener('click',e=>{e.prev
 $('.enter').addEventListener('click',e=>{root.classList.add('signed'); // from here on the cursor is the symbol
   if(calm)inside.scrollIntoView();else scrollTo({top:vh,behavior:'smooth'});if(!e.detail)setTimeout(()=>$('h2',inside).focus({preventScroll:true}),calm?0:900)});
 $('.n-ev').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'','#events');$('.events').scrollIntoView({behavior:calm?'auto':'smooth'})});
+/* a link inside a picture that has not opened yet takes the page to where it opens */
+[[1,'.ranch'],[3,'.film']].forEach(([i,s])=>$(s+' .in').addEventListener('focusin',()=>{if(!calm&&!$(s).classList.contains('open'))to(i)}));
+/* small screens: the menu */
+{const mm=$('.mm');$$('nav a').forEach(a=>{const li=document.createElement('li'),b=document.createElement('a');b.href=a.getAttribute('href');b.textContent=a.textContent;b.onclick=e=>{e.preventDefault();mm.close();a.click()};li.append(b);$('ul',mm).append(li)});
+$('.mb').onclick=()=>mm.showModal();$('.cx',mm).onclick=()=>mm.close();matchMedia('(min-width:901px)').addEventListener('change',e=>e.matches&&mm.close())}
 $('.ask-link').addEventListener('click',e=>{e.preventDefault();to(0)});
 /* the film only plays while it is on screen, silent, and can be paused */
 {const v=$('.meet video'),b=$('.vp');let held=calm;const set=()=>{b.classList.toggle('off',v.paused);b.setAttribute('aria-label',v.paused?'Play video':'Pause video')};
@@ -120,7 +125,7 @@ v.onplay=v.onpause=set;b.onclick=()=>{held=!v.paused;held?v.pause():v.play()};ne
 /* the loop is a silent cut; the button opens the whole film, with its sound. It only downloads on that click */
 const cine=$('.cine'),film=$('.cine video');let was=false;
 $('.vs').onclick=()=>{was=!v.paused;v.pause();if(!film.src)film.src='https://nbiweston.com/wp-content/uploads/2026/06/NBI.mp4';cine.showModal();film.play().catch(()=>{})};
-$('.cx').onclick=()=>cine.close();cine.onclick=e=>{if(e.target===cine)cine.close()};film.onended=()=>cine.close();
+$('.cx',cine).onclick=()=>cine.close();cine.onclick=e=>{if(e.target===cine)cine.close()};film.onended=()=>cine.close();
 cine.onclose=()=>{film.pause();if(was)v.play().catch(set)}}
 $('.top .logo').addEventListener('click',e=>{if(e.target.closest('.map a'))return;e.preventDefault();scrollTo({top:0,behavior:calm?'auto':'smooth'})});
 }
@@ -141,5 +146,6 @@ for(const b of B){b.addEventListener('click',()=>show(b));b.addEventListener('fo
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();B.forEach(b=>new Image().src=`img/${b.dataset.i}.webp`)}},{rootMargin:'600px'}).observe($('.people'))}
 
 /* draft tools */
-$('.write').addEventListener('submit',e=>{e.preventDefault();$('.msg').textContent='Draft page: this form does not send yet. Please call 954-217-1757.'});
+$('.write').addEventListener('submit',e=>{e.preventDefault();const bad=['n','c'].filter(k=>{const i=e.target.elements[k],x=!i.value.trim();i.setAttribute('aria-invalid',x);$('#e'+k).hidden=!x;return x});
+if(bad[0]){$('.msg').textContent='';e.target.elements[bad[0]].focus();return}$('.msg').textContent='Draft page: this form does not send yet. Please call 954-217-1757.'});
 $('.draft').addEventListener('click',e=>{const on=document.body.classList.toggle('show-draft');e.target.setAttribute('aria-pressed',on)});
