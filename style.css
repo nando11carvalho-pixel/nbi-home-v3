@@ -154,9 +154,9 @@ footer{padding:clamp(56px,7vw,110px) 0 56px;position:relative}footer .fmark{disp
 .vp{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:var(--white);display:grid;place-items:center;padding:0}.vp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}.vp .pl{display:none;fill:currentColor;stroke:none}.vp.off .pl{display:block}.vp.off .pa{display:none}
 @media(max-width:900px){.meet{grid-template-columns:1fr;gap:26px}.reel{order:-1}.say h2{font-size:clamp(2.375rem,10vw,4.25rem)}.say p{margin-top:16px;font-size:1.0625rem}.say .ways{margin-top:26px}.cap{justify-content:center;bottom:30px}.cap span{display:none}}
 
-/* the ground: a tint that follows the scroll, with the symbol woven through it */
+/* the ground: a tint that follows the scroll, with two wide fields of tone behind it */
 :root{--bg:#f7f5fc}body{background:var(--bg)}
-.bgw{position:fixed;left:0;right:0;top:0;height:calc(100vh + 700px);z-index:-1;background:url(weave.svg) 50% 0/var(--w,560px) auto;opacity:0;transition:opacity .7s;pointer-events:none}.open .bgw,.calm .bgw{opacity:.085}
+.bgw{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;opacity:0;transition:opacity .7s;pointer-events:none}.open .bgw,.calm .bgw{opacity:1}.bgw path{fill:#9079d8;fill-opacity:.15}.bgw path+path{fill:#fff;fill-opacity:.3}
 .care,.people{background:none}.fly.open .hero,.fly.open .stage.lit{background:none}.open .portal{visibility:hidden}.calm .inside{background:var(--lav-50)}.calm .hero{background:linear-gradient(var(--lav-300) 100svh,transparent 0)}.calm .stage{background:none}
 .say p,.lev p{color:var(--ink)}
 /* around the film: the rest of the symbol, opening out behind it */
@@ -189,6 +189,7 @@ footer{padding:clamp(56px,7vw,110px) 0 56px;position:relative}footer .fmark{disp
 .past{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:12px clamp(24px,3vw,48px);margin-top:clamp(40px,4vw,64px)}.past[hidden]{display:none}.past li{display:grid;grid-template-columns:5.5em 1fr;gap:16px;padding:7px 0}.past .when{font-weight:600}.events .go{display:inline-block;margin-top:32px;margin-left:calc((100% - clamp(24px,3vw,48px))/4 + clamp(24px,3vw,48px))}
 @media(max-width:900px){.ev a{grid-template-columns:1fr;gap:10px}.reg{justify-content:space-between;margin-top:6px}.past{grid-template-columns:1fr}.events .go{margin-left:0}}
 @media(max-width:1180px){nav{gap:20px}.top{gap:24px}}
-/* the cursor is the symbol; its first circle is the point that clicks */
-@media(hover:hover) and (pointer:fine){html{cursor:url(cursor.png) 6 5,auto;cursor:image-set(url(cursor.png) 1x,url(cursor-2x.png) 2x) 6 5,auto}a,button,label,.map path{cursor:url(cursor-on.png) 6 5,pointer;cursor:image-set(url(cursor-on.png) 1x,url(cursor-on-2x.png) 2x) 6 5,pointer}input,textarea{cursor:text}}
+/* after the click on the symbol, the cursor is the symbol; its first circle is the point that clicks */
+@media(hover:hover) and (pointer:fine){html.signed{cursor:url(cursor.png) 6 5,auto;cursor:image-set(url(cursor.png) 1x,url(cursor-2x.png) 2x) 6 5,auto}.signed :is(a,button,label,.map path){cursor:url(cursor-on.png) 6 5,pointer;cursor:image-set(url(cursor-on.png) 1x,url(cursor-on-2x.png) 2x) 6 5,pointer}.signed :is(input,textarea){cursor:text}}
 nav a{white-space:nowrap}@media(max-width:1060px){.logo b{display:none}nav{gap:15px}.top{gap:18px}}
+.who li button:not(:hover,[aria-pressed=true]),.who li::after{color:#695e86}

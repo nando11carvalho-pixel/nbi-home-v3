@@ -43,7 +43,6 @@ const mid=()=>[.5,.42,.34,.3,.3].map(k=>vh*k*(small?.62:1));
 let raf=0,tp=0,z=0,ps=[0,0,0,0,0],g=0,qr=0,qf=0,ft=0,lastOn=-1;
 const build=()=>{
   if(!innerHeight||!page.clientWidth)return;vw=page.clientWidth;vh=$('.ranch .hold').offsetHeight;small=vw<=900;
-  {const w=small?300:560;weave.style.setProperty('--w',w+'px');weave.dataset.h=w*336/327}
   svg.setAttribute('width',vw);svg.setAttribute('height',page.scrollHeight);
   if(!calm){stage.style.minHeight='';const need=inside.firstElementChild.offsetHeight+(small?120:170);stage.style.minHeight=need>vh?need+'px':'';hero.style.height=stage.offsetHeight+vh+'px'}
   const s=stops.map(e=>{const r=doc(e);return[r.x,r.y]});curve=[];
@@ -55,9 +54,12 @@ const build=()=>{
   kick();
 };
 const CX=161,CY=156,root=document.documentElement;
-/* the page changes colour as it goes down, and the pattern behind it moves slower than the page */
-const tint=[['.care',[226,217,250]],['.find',[203,191,241]],['.ranch',[221,211,246]],['.people',[236,230,251]],['.events',[208,197,243]],['.film',[221,211,246]]].map(([s,c])=>[$(s),c]),weave=$('.bgw');
-const colour=()=>{let c=[247,245,252];for(const[e,k]of tint){const w=ease(clamp((.95-e.getBoundingClientRect().top/vh)/.7));if(!w)break;c=c.map((v,i)=>mix(v,k[i],w))}root.style.setProperty('--bg',`rgb(${c.map(Math.round)})`);if(!calm)weave.style.transform=`translateY(${-(scrollY*.35)%weave.dataset.h}px)`};
+/* the page changes colour as it goes down, and two wide fields of tone sweep behind it, slower than the page */
+const tint=[['.care',[226,217,250]],['.find',[203,191,241]],['.ranch',[221,211,246]],['.people',[236,230,251]],['.events',[208,197,243]],['.film',[221,211,246]]].map(([s,c])=>[$(s),c]),[deep,light]=$$('.bgw path');
+const bank=(y,k,s)=>vw*(.5+(small?.42:.34)*Math.sin(y/(vh*k)+s)+.09*Math.sin(y/(vh*k*.47)+s*2));
+const sweep=()=>{const H=innerHeight,Y=scrollY,a=[],b=[];for(let i=0;i<=36;i++){const y=H*i/36;a.push(bank(y+Y*(calm?1:.7),.62,3.6).toFixed(1)+' '+y.toFixed(1));b.push(bank(y+Y*(calm?1:.45),.8,.9).toFixed(1)+' '+y.toFixed(1))}
+  deep.setAttribute('d',`M${vw} 0L${a.join('L')}L${vw} ${H}Z`);light.setAttribute('d',`M0 0L${b.join('L')}L0 ${H}Z`)};
+const colour=()=>{let c=[247,245,252];for(const[e,k]of tint){const w=ease(clamp((.95-e.getBoundingClientRect().top/vh)/.7));if(!w)break;c=c.map((v,i)=>mix(v,k[i],w))}root.style.setProperty('--bg',`rgb(${c.map(Math.round)})`);sweep()};
 const camera=()=>{
   const e=ease(clamp(z/.82)),S=Math.exp(Math.log(G.S)*e),k=G.k*S,x0=G.x+CX*G.k,y0=G.y+CY*G.k,m=ease(clamp(z/.5)),x=mix(x0,vw/2,m),y=mix(y0,vh/2,m);
   sym.style.transform=`translate(${x-x0}px,${y-y0}px) scale(${Math.min(S,9)})`;sym.style.transformOrigin=`${CX*G.k}px ${CY*G.k}px`;
@@ -108,7 +110,8 @@ document.fonts?.ready.then(build);build();
 /* the small symbol is a map, and links land where a section has finished opening */
 const to=i=>{const s=secs[i];scrollTo({top:s.offsetTop+page.offsetTop+(calm?0:[.03,.72,.02,.64,0][i]*vh),behavior:calm?'auto':'smooth'})};
 $$('[data-i]:is(nav a,.map a)').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));to(+a.dataset.i)}));
-$('.enter').addEventListener('click',e=>{if(calm)inside.scrollIntoView();else scrollTo({top:vh,behavior:'smooth'});if(!e.detail)setTimeout(()=>$('h2',inside).focus({preventScroll:true}),calm?0:900)});
+$('.enter').addEventListener('click',e=>{root.classList.add('signed'); // from here on the cursor is the symbol
+  if(calm)inside.scrollIntoView();else scrollTo({top:vh,behavior:'smooth'});if(!e.detail)setTimeout(()=>$('h2',inside).focus({preventScroll:true}),calm?0:900)});
 $('.n-ev').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'','#events');$('.events').scrollIntoView({behavior:calm?'auto':'smooth'})});
 $('.ask-link').addEventListener('click',e=>{e.preventDefault();to(0)});
 /* the film only plays while it is on screen, silent, and can be paused */
