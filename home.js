@@ -116,7 +116,12 @@ $('.n-ev').addEventListener('click',e=>{e.preventDefault();history.replaceState(
 $('.ask-link').addEventListener('click',e=>{e.preventDefault();to(0)});
 /* the film only plays while it is on screen, silent, and can be paused */
 {const v=$('.meet video'),b=$('.vp');let held=calm;const set=()=>{b.classList.toggle('off',v.paused);b.setAttribute('aria-label',v.paused?'Play video':'Pause video')};
-v.onplay=v.onpause=set;b.onclick=()=>{held=!v.paused;held?v.pause():v.play()};new IntersectionObserver(([x])=>{x.isIntersecting&&!held?v.play().catch(set):v.pause()},{threshold:.2}).observe(v);set()}
+v.onplay=v.onpause=set;b.onclick=()=>{held=!v.paused;held?v.pause():v.play()};new IntersectionObserver(([x])=>{x.isIntersecting&&!held?v.play().catch(set):v.pause()},{threshold:.2}).observe(v);set();
+/* the loop is a silent cut; the button opens the whole film, with its sound. It only downloads on that click */
+const cine=$('.cine'),film=$('.cine video');let was=false;
+$('.vs').onclick=()=>{was=!v.paused;v.pause();if(!film.src)film.src='https://nbiweston.com/wp-content/uploads/2026/06/NBI.mp4';cine.showModal();film.play().catch(()=>{})};
+$('.cx').onclick=()=>cine.close();cine.onclick=e=>{if(e.target===cine)cine.close()};film.onended=()=>cine.close();
+cine.onclose=()=>{film.pause();if(was)v.play().catch(set)}}
 $('.top .logo').addEventListener('click',e=>{if(e.target.closest('.map a'))return;e.preventDefault();scrollTo({top:0,behavior:calm?'auto':'smooth'})});
 }
 

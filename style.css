@@ -193,3 +193,9 @@ footer{padding:clamp(56px,7vw,110px) 0 56px;position:relative}footer .fmark{disp
 @media(hover:hover) and (pointer:fine){html.signed{cursor:url(cursor.png) 6 5,auto;cursor:image-set(url(cursor.png) 1x,url(cursor-2x.png) 2x) 6 5,auto}.signed :is(a,button,label,.map path){cursor:url(cursor-on.png) 6 5,pointer;cursor:image-set(url(cursor-on.png) 1x,url(cursor-on-2x.png) 2x) 6 5,pointer}.signed :is(input,textarea){cursor:text}}
 nav a{white-space:nowrap}@media(max-width:1060px){.logo b{display:none}nav{gap:15px}.top{gap:18px}}
 .who li button:not(:hover,[aria-pressed=true]),.who li::after{color:#695e86}
+
+/* the film with sound */
+.vs{position:absolute;right:68px;bottom:14px;height:44px;display:flex;align-items:center;gap:10px;padding:0 18px 0 14px;border:0;border-radius:10px 10px 10px 22px;background:var(--ink);color:var(--white);font:600 1rem/1 var(--text);transition:background-color .25s,color .25s}.vs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.vs:hover{background:var(--lav-300);color:var(--ink)}
+.cine{width:min(94vw,calc((100svh - 130px)*16/9),1500px);max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;overflow:visible}.cine{overscroll-behavior:contain}.cine::backdrop{background:rgb(24 17 42/.94)}.cine video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px clamp(28px,5vw,80px) 10px 10px}
+.cx{position:absolute;right:0;bottom:calc(100% + 12px);width:44px;height:44px;border:0;border-radius:50%;padding:0;background:var(--white);color:var(--ink);display:grid;place-items:center}.cx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}.cine[open]{animation:cine .35s cubic-bezier(.2,.8,.2,1)}@keyframes cine{from{opacity:0;transform:scale(.94)}}
+.cine :focus-visible{outline-color:var(--lav-300)}@media(prefers-reduced-motion:reduce){.cine[open]{animation:none}}
