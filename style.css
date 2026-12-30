@@ -210,3 +210,10 @@ nav a{white-space:nowrap}@media(max-width:1060px){.logo b{display:none}nav{gap:1
 /* form, footer, dates */
 .err{margin-top:6px;font-weight:600;color:#8a1730}.write [aria-invalid=true]{border-color:#8a1730}.past li{grid-template-columns:7.5em 1fr}.addr a{color:inherit;display:inline-block;padding:4px 0;margin:-4px 0}
 @media(prefers-reduced-motion:reduce){.mm[open]{animation:none}}
+
+/* approved wording and media */
+figcaption>span{white-space:pre-line}@media(min-width:901px){figcaption{min-height:10.2em}}
+.people .xp{max-width:46em;margin-top:clamp(18px,1.8vw,28px);font-size:clamp(1.0625rem,1.3vw,1.25rem);line-height:1.5;text-wrap:pretty}
+.people .lead{grid-column:2}.events{padding-bottom:0}.media{position:relative;z-index:2;scroll-margin-top:0;padding:clamp(110px,10vw,160px) 0 clamp(110px,11vw,180px)}.media .in{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:32px clamp(24px,5vw,88px);align-items:start}.media .in>div p{margin-top:16px}
+.media li+li{margin-top:6px}.media li a{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:18px 24px;border-radius:10px 34px 10px 34px;background:var(--white);text-decoration:none;transition:background-color .25s,color .25s}.media li span{font:500 clamp(1.25rem,1.6vw,1.5rem)/1.2 var(--display);letter-spacing:-.02em;text-wrap:balance}.media li small{display:block;margin-top:6px;font:400 1rem/1.4 var(--text);letter-spacing:0}.media li svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2}
+@media(hover:hover){.media li a:hover{background:var(--ink);color:var(--white)}}@media(max-width:900px){.media .in{grid-template-columns:1fr}.media li a{padding:16px 18px}}

@@ -78,7 +78,7 @@ const frame=t=>{
   z=go(z,T.z,70);ps=ps.map((v,i)=>go(v,T.p[i],110));g=go(g,T.g,130);qr=go(qr,T.qr,90);qf=go(qf,T.qf,90);ft=go(ft,T.ft,120);
   if(!calm)camera();
   const m=map.getBoundingClientRect(),pr=page.getBoundingClientRect(),slot={x:m.left-pr.left,y:m.top-pr.top,w:m.width,h:m.height},hs=mid();
-  let active=top.reduce((a,y,i)=>y<vh*.5?i:a,-1);if(active===0&&$('.find').getBoundingClientRect().top<vh*.5)active=-1;const inEv=active===2&&$('.events').getBoundingClientRect().top<vh*.5;if(inEv)active=-1;$('.n-ev').toggleAttribute('data-now',inEv);
+  let active=top.reduce((a,y,i)=>y<vh*.5?i:a,-1);if(active===0&&$('.find').getBoundingClientRect().top<vh*.5)active=-1;const inEv=active===2&&$('.events').getBoundingClientRect().top<vh*.5;if(inEv)active=-1;const inMd=inEv&&$('.media').getBoundingClientRect().top<vh*.5;$('.n-ev').toggleAttribute('data-now',inEv&&!inMd);$('.n-md').toggleAttribute('data-now',inMd);
   ps.forEach((p,i)=>{
     const gone=top[i]+secs[i].offsetHeight<-40;
     if(p<=0||gone&&ft<=0){show(i);return}
@@ -112,7 +112,7 @@ const to=i=>{const s=secs[i];scrollTo({top:s.offsetTop+page.offsetTop+(calm?0:[.
 $$('[data-i]:is(nav a,.map a)').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));to(+a.dataset.i)}));
 $('.enter').addEventListener('click',e=>{root.classList.add('signed'); // from here on the cursor is the symbol
   if(calm)inside.scrollIntoView();else scrollTo({top:vh,behavior:'smooth'});if(!e.detail)setTimeout(()=>$('h2',inside).focus({preventScroll:true}),calm?0:900)});
-$('.n-ev').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'','#events');$('.events').scrollIntoView({behavior:calm?'auto':'smooth'})});
+[['.n-ev','events'],['.n-md','media']].forEach(([a,s])=>$(a).addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'','#'+s);$('.'+s).scrollIntoView({behavior:calm?'auto':'smooth'})}));
 /* a link inside a picture that has not opened yet takes the page to where it opens */
 [[1,'.ranch'],[3,'.film']].forEach(([i,s])=>$(s+' .in').addEventListener('focusin',()=>{if(!calm&&!$(s).classList.contains('open'))to(i)}));
 /* small screens: the menu */
